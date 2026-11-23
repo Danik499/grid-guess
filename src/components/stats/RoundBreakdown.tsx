@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { dailyRounds } from "../../lib/daily";
 import type { DayStats } from "../../lib/dailyStats";
 import { formatCount, formatShare } from "../../lib/format";
+import { useChartHover } from "../../hooks/useChartHover";
 import { ChartTooltip } from "./ChartTooltip";
 import { OUTCOMES, labelOf } from "./outcomes";
 
@@ -54,7 +54,7 @@ function RoundBar({
   counts: number[];
   mine: number;
 }) {
-  const [active, setActive] = useState<number | null>(null);
+  const { active, chartProps, markProps } = useChartHover<number>();
   const total = counts.reduce((a, b) => a + b, 0);
   if (total === 0) return null;
   const segments = OUTCOMES.filter(({ outcome }) => counts[outcome] > 0);
@@ -83,9 +83,12 @@ function RoundBar({
         className="relative mt-1"
         role="img"
         aria-label={`${title}: ${segments
-          .map(({ outcome, label }) => `${label} ${formatShare(counts[outcome] / total)}`)
+          .map(
+            ({ outcome, label }) =>
+              `${label} ${formatShare(counts[outcome] / total)}`,
+          )
           .join(", ")}. You: ${labelOf(mine)}.`}
-        onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
+        {...chartProps}
       >
         {active !== null && (
           <ChartTooltip x={centres.get(active)!}>
@@ -101,8 +104,7 @@ function RoundBar({
                 key={outcome}
                 className={`flex min-w-[3px] cursor-default items-center justify-center text-xs first:rounded-l-[4px] last:rounded-r-[4px] [font-variant-numeric:lining-nums] ${fill} ${text} ${outcome === mine ? "ring-ink ring-offset-paper relative z-[1] ring-2 ring-offset-1" : ""} ${active === outcome ? "opacity-80" : ""}`}
                 style={{ flexGrow: share, flexBasis: 0 }}
-                onPointerEnter={() => setActive(outcome)}
-                onClick={() => setActive(outcome)}
+                {...markProps(outcome)}
               >
                 {share >= MIN_LABEL_SHARE && formatShare(share)}
               </div>

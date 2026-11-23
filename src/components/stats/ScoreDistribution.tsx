@@ -1,7 +1,7 @@
 import { scaleLinear } from "d3";
-import { useState } from "react";
 import { formatCount, formatShare, pointsLabel } from "../../lib/format";
 import type { DayStats } from "../../lib/dailyStats";
+import { useChartHover } from "../../hooks/useChartHover";
 import { ChartTooltip } from "./ChartTooltip";
 
 /** How many players got each total, with the player's own bar picked out. */
@@ -12,7 +12,7 @@ export function ScoreDistribution({
   stats: DayStats;
   score: number;
 }) {
-  const [active, setActive] = useState<number | null>(null);
+  const { active, chartProps, markProps } = useChartHover<number>();
   const { scores, players } = stats;
   const max = Math.max(...scores, 1);
   const mostCommon = scores.indexOf(max);
@@ -28,7 +28,7 @@ export function ScoreDistribution({
       className="relative w-full"
       role="img"
       aria-label={`Score distribution of ${formatCount(players)} players. Most scored ${mostCommon}; you scored ${score}.`}
-      onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
+      {...chartProps}
     >
       {/* Top padding leaves room for the "You" label and the axis title */}
       <div className="relative flex h-36 pt-7">
@@ -76,12 +76,18 @@ export function ScoreDistribution({
               <div
                 key={s}
                 className="relative flex h-full flex-1 cursor-default items-end"
-                onPointerEnter={() => setActive(s)}
-                onClick={() => setActive(s)}
+                {...markProps(s)}
               >
                 {mine && (
                   <span
-                    className="font-caps text-ink absolute inset-x-0 text-center text-xs leading-none"
+                    className={`font-caps text-ink absolute text-xs leading-none whitespace-nowrap ${
+                      // Kept inside the chart at either end
+                      s === 0
+                        ? "left-0"
+                        : s === scores.length - 1
+                          ? "right-0"
+                          : "left-1/2 -translate-x-1/2"
+                    }`}
                     style={{ bottom: `calc(${height} + 3px)` }}
                   >
                     You
