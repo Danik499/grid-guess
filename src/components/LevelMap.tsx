@@ -7,7 +7,7 @@ import {
   type PointerEvent,
 } from "react";
 import { geoPath, type GeoProjection } from "d3";
-import type { FeatureCollection } from "geojson";
+import type { FeatureCollection, MultiLineString, MultiPolygon } from "geojson";
 import { useMapProjection } from "../hooks/useMapProjection";
 import { useCoarsePointer } from "../hooks/useCoarsePointer";
 import { useNarrow } from "../hooks/useNarrow";
@@ -30,7 +30,8 @@ export function LevelMap({
   displayCountry,
   countryCells,
   world,
-  countries,
+  land,
+  coast,
   displayCountries,
   projectionName,
   marked,
@@ -41,8 +42,10 @@ export function LevelMap({
   displayCountry: Country;
   countryCells: CountryCells;
   world: FeatureCollection;
-  /** Low-poly land, drawn while the map moves. */
-  countries: Country[];
+  /** Low-poly land as one shape, drawn while the map moves. */
+  land: MultiPolygon;
+  /** Outline of `land`, the coastline drawn while the map moves. */
+  coast: MultiLineString;
   /** Detailed land, drawn when the map is at rest. */
   displayCountries: Map<string, Country>;
   projectionName: ProjectionName;
@@ -92,13 +95,10 @@ export function LevelMap({
   const [touched, setTouched] = useState(false);
   // `click` does not say reliably what made it, so the pointer down does
   const pointerType = useRef("mouse");
+  // Phones and tablets cannot redraw a detailed coastline every frame, so
+  // they move a lighter map; desktops keep the detail
+  const light = narrow || coarse;
 
-  // Redrawing the full coastline every frame is too slow for phones
-  const coarseWorld = useMemo(() => thinWorld(world, 6), [world]);
-  const coarseLand = useMemo<FeatureCollection>(
-    () => ({ type: "FeatureCollection", features: countries }),
-    [countries],
-  );
   const detailedLand = useMemo<FeatureCollection>(
     () => ({
       type: "FeatureCollection",
@@ -106,6 +106,11 @@ export function LevelMap({
     }),
     [displayCountries],
   );
+  // Built once per level, not on every frame of a transition
+  const gridLines = useMemo(() => createGrid(grid, extent), [grid, extent]);
+  const gridOutline = useMemo(() => createGridOutline(extent), [extent]);
+  // Every 6th point of the full coastline, for desktops while the map moves
+  const thinnedWorld = useMemo(() => thinWorld(world, 6), [world]);
 
   // Ids for the <defs> below; several maps may be on the page at once
   const uid = useId();
@@ -124,23 +129,27 @@ export function LevelMap({
     const pathGenerator = geoPath(shown);
     return {
       pathGenerator,
-      landPath: pathGenerator(animating ? coarseLand : detailedLand)!,
-      worldPath: pathGenerator(animating ? coarseWorld : world)!,
+      landPath: pathGenerator(animating ? land : detailedLand)!,
+      worldPath: pathGenerator(
+        animating ? (light ? coast : thinnedWorld) : world,
+      )!,
       countryPath: revealed ? pathGenerator(displayCountry)! : "",
-      gridPath: pathGenerator(createGrid(grid, extent))!,
-      gridOutlinePath: pathGenerator(createGridOutline(extent))!,
+      gridPath: pathGenerator(gridLines)!,
+      gridOutlinePath: pathGenerator(gridOutline)!,
     };
   }, [
     shown,
     animating,
     revealed,
     displayCountry,
-    grid,
-    extent,
     world,
-    coarseWorld,
-    coarseLand,
+    land,
+    coast,
+    light,
+    thinnedWorld,
     detailedLand,
+    gridLines,
+    gridOutline,
   ]);
 
   const heatmap = useMemo(() => {
@@ -268,20 +277,25 @@ export function LevelMap({
             d={landPath}
             fill="var(--color-land)"
             // Same-color stroke closes the hairline seams between countries, so
-            // no borders show; the coastline below is the only line on land
-            stroke="var(--color-land)"
+            // no borders show; the coastline below is the only line on land.
+            // The moving land is one shape, with no seams to close.
+            stroke={animating ? "none" : "var(--color-land)"}
             strokeWidth={1}
             strokeLinejoin="round"
           />
-          {/* Shoreline: a pale halo under the ink coastline */}
-          <path
-            d={worldPath}
-            fill="none"
-            stroke="var(--color-paper)"
-            strokeOpacity={0.7}
-            strokeWidth={4}
-            strokeLinejoin="round"
-          />
+          {/* Shoreline: a pale halo under the ink coastline. Wide translucent
+              strokes are slow to paint, so the light map drops it while it
+              moves. */}
+          {!(animating && light) && (
+            <path
+              d={worldPath}
+              fill="none"
+              stroke="var(--color-paper)"
+              strokeOpacity={0.7}
+              strokeWidth={4}
+              strokeLinejoin="round"
+            />
+          )}
           <path
             d={worldPath}
             fill="none"

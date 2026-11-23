@@ -1,4 +1,4 @@
-import type { FeatureCollection } from "geojson";
+import type { FeatureCollection, MultiLineString, Position } from "geojson";
 
 type Coords = number[] | Coords[];
 
@@ -27,3 +27,29 @@ export const thinWorld = (
       : f,
   ),
 });
+
+const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+
+// Edges where land was cut at the antimeridian or closed along the south
+// pole: they are borders of the data, not coastline
+const onDataEdge = ([lon0, lat0]: Position, [lon1, lat1]: Position) =>
+  (near(Math.abs(lon0), 180) && near(lon0, lon1)) ||
+  (near(lat0, -90) && near(lat1, -90));
+
+/** The lines without their data edges, split where those edges were. */
+export function dropDataEdges(lines: MultiLineString): MultiLineString {
+  const coordinates: Position[][] = [];
+  for (const line of lines.coordinates) {
+    let run = [line[0]];
+    for (let i = 1; i < line.length; i++) {
+      if (onDataEdge(line[i - 1], line[i])) {
+        if (run.length > 1) coordinates.push(run);
+        run = [line[i]];
+      } else {
+        run.push(line[i]);
+      }
+    }
+    if (run.length > 1) coordinates.push(run);
+  }
+  return { type: "MultiLineString", coordinates };
+}
