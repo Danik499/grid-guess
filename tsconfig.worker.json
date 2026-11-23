@@ -9,6 +9,7 @@
     "moduleResolution": "bundler"
   },
   "include": [
-    "worker"
+    "worker",
+    "src/lib/dailyStats.ts"
   ]
 }

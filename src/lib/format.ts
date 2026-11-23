@@ -1,6 +1,12 @@
 export const formatPercent = (fraction: number) =>
   `${(fraction * 100).toFixed(1)}%`;
 
+export const formatCount = (n: number) => n.toLocaleString();
+
+/** A share as a whole percentage, e.g. "62%". */
+export const formatShare = (fraction: number) =>
+  `${Math.round(fraction * 100)}%`;
+
 export const pointsLabel = (points: number) =>
   `${points} ${points === 1 ? "point" : "points"}`;
 

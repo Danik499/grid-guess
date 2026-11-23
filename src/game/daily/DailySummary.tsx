@@ -6,13 +6,17 @@ import {
 } from "../../lib/daily";
 import { pointsLabel } from "../../lib/format";
 import type { Level } from "../../lib/level";
+import { DailyStats } from "../../components/stats/DailyStats";
 
 export function DailySummary({
+  day,
   title,
   levels,
   progress,
   onPlayRandom,
 }: {
+  /** The day's `dailyKey`. */
+  day: string;
   title: string;
   levels: Level[];
   progress: DailyProgress;
@@ -46,6 +50,7 @@ export function DailySummary({
           })}
         </tbody>
       </table>
+      <DailyStats day={day} rounds={progress.rounds} />
       <div className="text-ink-soft">
         Come back tomorrow for a new challenge.
       </div>

@@ -13,6 +13,11 @@
   --color-wrong: #b5542c;
   --color-correct: #2f5d62;
   --color-heat: #7a4a1e;
+  /* Found on try 1, 2, 3: one teal hue (OKLCH h 205) stepped by lightness,
+     checked as an ordinal ramp against --color-paper. Misses use --color-wrong */
+  --color-try-1: #175a61;
+  --color-try-2: #358189;
+  --color-try-3: #56a7b0;
 
   /* Old-atlas type: engraved display faces over a book serif body */
   --font-display: "IM Fell English", Georgia, serif;

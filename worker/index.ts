@@ -1,3 +1,5 @@
+import type { DayStats, ResultBody } from "../src/lib/dailyStats";
+
 // Keep in step with `dailyRounds` and `TRIES_PER_ROUND` in src/lib/daily.ts
 const ROUNDS = 5;
 const TRIES_PER_ROUND = 3;
@@ -5,24 +7,6 @@ const MAX_POINTS = ROUNDS * TRIES_PER_ROUND;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** Body of `POST /api/results`. */
-interface ResultBody {
-  day: string;
-  playerId: string;
-  /** Per round: the try the cell was found on (1-3), or 0 if not found. */
-  rounds: number[];
-}
-
-/** Body of `GET /api/stats`. */
-export interface DayStats {
-  day: string;
-  players: number;
-  /** `scores[n]` is how many players scored `n` points. */
-  scores: number[];
-  /** `rounds[r][t]`: players who found round `r` on try `t`; `t = 0` is missed. */
-  rounds: number[][];
-}
 
 const error = (status: number, message: string) =>
   Response.json({ error: message }, { status });
@@ -75,7 +59,9 @@ async function submitResult(request: Request, env: Env) {
     .bind(result.day, result.playerId, scoreOf(result.rounds), JSON.stringify(result.rounds))
     .run();
   if (meta.changes === 0) return error(409, "Already submitted for this day");
-  return new Response(null, { status: 201 });
+  // Fresh stats, so the player sees their own result without waiting for
+  // the cached GET /api/stats to expire
+  return Response.json(await getStats(result.day, env), { status: 201 });
 }
 
 async function getStats(day: string, env: Env): Promise<DayStats> {
