@@ -59,9 +59,9 @@ export async function submitResult(
     body: JSON.stringify(body),
     signal,
   });
-  // 409: sent before; 400: e.g. a day the server no longer accepts.
-  // Neither will succeed on a retry.
-  if (response.status === 409 || response.status === 400) {
+  // 409: sent before; 400: e.g. a day the server no longer accepts;
+  // 429: this network's cap for the day is used up. None will succeed on a retry.
+  if ([400, 409, 429].includes(response.status)) {
     markSubmitted(day);
     return null;
   }
