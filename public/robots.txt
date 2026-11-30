@@ -1,0 +1,5 @@
+# Everything may be crawled. Without this file, the single-page-app fallback
+# in wrangler.jsonc would answer /robots.txt with index.html.
+# Add "Sitemap: https://<domain>/sitemap.xml" once the domain is live.
+User-agent: *
+Allow: /
