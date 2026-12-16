@@ -1,8 +1,8 @@
 {
   "id": "/",
   "lang": "en",
-  "name": "GridGuess",
-  "short_name": "GridGuess",
+  "name": "The Graticule",
+  "short_name": "Graticule",
   "description": "A daily map puzzle: find the grid square that holds most of a country.",
   "categories": ["games", "education"],
   "start_url": "/",

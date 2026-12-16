@@ -1,8 +1,8 @@
 import { outcomeOf, type DayStats, type ResultBody } from "./dailyStats";
 import type { RoundProgress } from "./daily";
 
-const PLAYER_KEY = "gridguess-player";
-const submittedKey = (day: string) => `gridguess-submitted-${day}`;
+const PLAYER_KEY = "graticule-player";
+const submittedKey = (day: string) => `graticule-submitted-${day}`;
 
 // Used when storage is blocked: stats still work, but only for this page load
 let memoryPlayerId: string | null = null;

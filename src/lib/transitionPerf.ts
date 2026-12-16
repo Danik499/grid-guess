@@ -5,7 +5,7 @@
 
 export const perfEnabled = new URLSearchParams(location.search).has("perf");
 
-const storageKey = "grid-guess-transition-perf";
+const storageKey = "graticule-transition-perf";
 const rounds = 3;
 // Pause between transitions, so one does not run into the next
 const settleMs = 300;

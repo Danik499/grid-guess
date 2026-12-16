@@ -113,7 +113,7 @@ const preview = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${
   <path d="${answer}" fill="${C.correct}" fill-opacity="0.35" stroke="${C.correct}" stroke-width="4"/>
   <path d="${grid}" fill="none" stroke="${C.grid}" stroke-width="1.6" stroke-opacity="0.85"/>
   <path d="${sphere}" fill="none" stroke="${C.ink}" stroke-width="2"/>
-  ${textPath("GridGuess", 80, 270, 84, C.ink)}
+  ${textPath("The Graticule", 80, 270, 66, C.ink)}
   <path d="M84 305H420" stroke="${C.rule}" stroke-width="1.5"/>
   ${textPath("A daily map puzzle", 82, 360, 40, C.inkSoft)}
   ${textPath("Find the square that holds", 82, 430, 30, C.ink)}

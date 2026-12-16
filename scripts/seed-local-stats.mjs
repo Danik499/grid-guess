@@ -47,7 +47,7 @@ const rows = Array.from({ length: count }, () => {
   return `('${day}', '${crypto.randomUUID()}', ${score}, '${JSON.stringify(rounds)}')`;
 });
 
-const dir = mkdtempSync(join(tmpdir(), "gridguess-seed-"));
+const dir = mkdtempSync(join(tmpdir(), "graticule-seed-"));
 const file = join(dir, "seed.sql");
 writeFileSync(
   file,

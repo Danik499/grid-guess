@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GridGuess · A daily map puzzle</title>
+    <title>The Graticule · A daily map puzzle</title>
     <meta
       name="description"
       content="A daily map puzzle. Find the grid square that holds most of the country. Five rounds, three tries each."
@@ -13,33 +13,34 @@
          do not flash a dark page before the CSS loads -->
     <meta name="color-scheme" content="light" />
     <!-- Name under the home-screen icon on iOS; the full title gets cut off -->
-    <meta name="apple-mobile-web-app-title" content="GridGuess" />
+    <meta name="apple-mobile-web-app-title" content="The Graticule" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
+    <link rel="canonical" href="https://thegraticule.app/" />
+
     <!-- Link previews (Slack, Discord, iMessage, X, ...). Images and icons are
-         drawn by scripts/make-icons.mjs.
-         TODO when the domain is live: make og:image and twitter:image absolute
-         (https://<domain>/og-image.png) and add og:url; Facebook and LinkedIn
-         ignore relative image URLs. -->
+         drawn by scripts/make-icons.mjs. Image URLs must be absolute: Facebook
+         and LinkedIn ignore relative ones. -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="GridGuess" />
-    <meta property="og:title" content="GridGuess · A daily map puzzle" />
+    <meta property="og:url" content="https://thegraticule.app/" />
+    <meta property="og:site_name" content="The Graticule" />
+    <meta property="og:title" content="The Graticule · A daily map puzzle" />
     <meta
       property="og:description"
       content="Find the grid square that holds most of the country. Five rounds, three tries each."
     />
-    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image" content="https://thegraticule.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="GridGuess: a world map with a grid, one square over South America highlighted"
+      content="The Graticule: a world map with a grid, one square over South America highlighted"
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="/og-image.png" />
+    <meta name="twitter:image" content="https://thegraticule.app/og-image.png" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -50,7 +51,7 @@
   </head>
   <body>
     <noscript>
-      <p style="padding: 1rem">GridGuess needs JavaScript to run. Please turn it on and reload the page.</p>
+      <p style="padding: 1rem">The Graticule needs JavaScript to run. Please turn it on and reload the page.</p>
     </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
