@@ -1,0 +1,4 @@
+# Everything may be crawled. Without this file, the single-page-app fallback
+# in wrangler.jsonc would answer /robots.txt with index.html.
+User-agent: *
+Allow: /

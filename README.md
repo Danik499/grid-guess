@@ -1,75 +1,62 @@
-# React + TypeScript + Vite
+# The Graticule
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A daily map puzzle: find the grid square that holds most of a country.
+Five rounds a day, three tries each, plus a random mode for practice.
 
-Currently, two official plugins are available:
+Live at <https://thegraticule.app>.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- **App:** React, TypeScript, Vite, Tailwind, d3 for the map ([`src/`](src/))
+- **API:** a Cloudflare Worker serving `/api/results` and `/api/stats` ([`worker/`](worker/))
+- **Database:** Cloudflare D1, schema in [`migrations/`](migrations/), notes in [`docs/database.md`](docs/database.md)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The daily puzzle is generated in the browser from the date, so every player
+gets the same rounds without a server round trip. The Worker only collects
+anonymous results and serves the day's stats.
 
-## Expanding the ESLint configuration
+## Development
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm install
+npm run db:migrate:local   # create the local database
+npm run db:seed:local      # optional: made-up results to fill the stats charts
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The Worker needs an `IP_HASH_KEY` secret. Locally it comes from `.dev.vars`
+(gitignored):
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+echo "IP_HASH_KEY=$(openssl rand -hex 32)" > .dev.vars
 ```
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | App and Worker together, with hot reload |
+| `npm run build` | Type-check and build into `dist/` |
+| `npm run lint` | ESLint |
+| `npm run deploy` | Build and deploy to Cloudflare |
+| `npm run db:migrate` | Apply migrations to the deployed database |
+| `npm run icons` | Redraw the favicon, app icons and link-preview image |
+| `npm run data` | Rebuild the map files in `public/` from `data/` |
+| `npm run cf-typegen` | Regenerate Worker types after changing `wrangler.jsonc` |
+
+## Deploying
+
+Apply new migrations before deploying code that uses them:
+
+```sh
+npm run db:migrate
+npm run deploy
+```
+
+The deployed Worker's `IP_HASH_KEY` is set once with
+`npx wrangler secret put IP_HASH_KEY`.
+
+## Credits
+
+- Title font: [IM Fell English](https://fonts.google.com/specimen/IM+Fell+English)
+  by Igino Marini, SIL Open Font License ([`data/fonts/OFL.txt`](data/fonts/OFL.txt))

@@ -80,7 +80,7 @@ export const pointsFor = ({ tries, found }: RoundProgress) =>
 
 export const MAX_POINTS = dailyRounds.length * TRIES_PER_ROUND;
 
-const storageKey = (key: string) => `gridguess-daily-${key}`;
+const storageKey = (key: string) => `graticule-daily-${key}`;
 
 // Storage may be missing or blocked; the game then just does not resume
 export function loadProgress(key: string): DailyProgress | null {

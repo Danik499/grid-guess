@@ -58,7 +58,8 @@ export function DailyRound({
         displayCountry={displayCountry}
         countryCells={countryCells}
         world={data.world}
-        countries={data.countries}
+        land={data.land}
+        coast={data.coast}
         displayCountries={data.displayCountries}
         projectionName={level.projectionName}
         marked={misses(round)}

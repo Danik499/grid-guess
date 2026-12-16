@@ -37,6 +37,7 @@ export function DailyGame({
   if (progress.current >= levels.length) {
     return (
       <DailySummary
+        day={key}
         title={title}
         levels={levels}
         progress={progress}

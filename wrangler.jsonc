@@ -1,0 +1,27 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "grid-guess",
+	"main": "./worker/index.ts",
+	"compatibility_date": "2026-11-18",
+	"upload_source_maps": true,
+	"observability": {
+		"enabled": true
+	},
+	"assets": {
+		// Serve the Vite build; unknown paths fall back to index.html
+		"not_found_handling": "single-page-application",
+		// Only API calls run the Worker; every other request is a static file
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "grid-guess",
+			// No database_id yet: Wrangler creates the database on first deploy
+			"migrations_dir": "migrations",
+			"database_id": "478c0ec9-3724-4426-a406-08dfda1a08d1"
+		}
+	]
+}
